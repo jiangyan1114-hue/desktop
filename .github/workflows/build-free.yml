@@ -44,7 +44,9 @@ jobs:
           echo "下载扩展库：$URL"
           curl -fL --retry 3 -o free-extensions.tgz "$URL" || { echo "下载失败：请确认 Turbowarp-Free-Edition 仓库是公开的，并且最外层有 free-extensions.tgz"; exit 1; }
         fi
-        tar -tzf free-extensions.tgz | grep -q 'package/extensions/jiangyan1114-hue/hard3d.js' || { echo "free-extensions.tgz 内容不对"; exit 1; }
+        tar -tzf free-extensions.tgz > tgz-files.txt
+        grep -q 'package/extensions/jiangyan1114-hue/hard3d.js' tgz-files.txt || { echo "free-extensions.tgz 内容不对"; exit 1; }
+        rm tgz-files.txt
         ls -l free-extensions.tgz
         cat > free-edition-patch.cjs <<'PATCH'
         const fs = require("fs");
