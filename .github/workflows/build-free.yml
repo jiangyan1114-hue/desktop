@@ -100,6 +100,10 @@ jobs:
           ["const handleClickSourceCode = () => {\n  window.open('https://github.com/TurboWarp');\n};", "const handleClickSourceCode = () => {\n  window.open('https://github.com/jiangyan1114-hue/desktop');\n};\n\n// Free Edition：投稿扩展 → 打开扩展库网站的投稿页（里面有规则和 Fork 按钮）\nconst handleClickContribute = () => {\n  window.open('https://turbowarp-free-extensions.pages.dev/contribute');\n};", "handleClickContribute = "],
           ["          onClickAbout={[\n            {\n              title: this.messages['in-app-about.desktop-settings'],", "          onClickAbout={[\n            {\n              title: '投稿扩展',\n              onClick: handleClickContribute\n            },\n            {\n              title: this.messages['in-app-about.desktop-settings'],", "onClick: handleClickContribute"],
         ]);
+        // Free Edition：打开示例作品时，自带的扩展库里没有就从网站下载（网站上新投稿的示例）
+        patch("src-main/windows/editor.js", [
+          ["        const compressedPath = `${resolvedPath}.br`;\n        const compressedData = await fsPromises.readFile(compressedPath);\n", "        const compressedPath = `${resolvedPath}.br`;\n        let compressedData;\n        try {\n          compressedData = await fsPromises.readFile(compressedPath);\n        } catch (e) {\n          // Free Edition：自带的扩展库里没有这个示例（比如网站上新投稿的），从扩展库网站下载\n          const {SITE} = require('../free-gallery');\n          return {\n            name: this.path,\n            data: await privilegedFetch(`${SITE}/samples/${encodeURIComponent(this.path)}`)\n          };\n        }\n", "从扩展库网站下载"],
+        ]);
         PATCH
         node free-edition-patch.cjs
         rm free-edition-patch.cjs
